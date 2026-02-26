@@ -6,18 +6,17 @@
 
 ## Установка
 
+**Homebrew (tap с GitVerse):**
+```bash
+brew tap khamdokhov/sshelf https://gitverse.ru/khamdokhov/homebrew-sshelf
+brew install sshelf
+```
+
 **Из исходников (нужен Go):**
 ```bash
-go install github.com/yourusername/sshelf@latest
-```
-Убедись, что `$GOPATH/bin` или `$HOME/go/bin` в PATH.
-
-**Или собрать и поставить вручную:**
-```bash
-git clone https://github.com/yourusername/sshelf.git && cd sshelf
+git clone https://gitverse.ru/khamdokhov/sshelf.git && cd sshelf
 go build -o sshelf .
-# затем скопируй sshelf в каталог из PATH, например:
-mv sshelf /usr/local/bin/
+mv sshelf /usr/local/bin/   # или ~/go/bin, любой каталог из PATH
 ```
 
 **Версия:**
@@ -98,6 +97,7 @@ sshelf db
       "host": "192.168.1.10",
       "port": 22,
       "identity_file": "~/.ssh/id_rsa",
+      "password": "",
       "description": "Продакшн-сервер",
       "shortcut": "prod"
     }

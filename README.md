@@ -97,6 +97,7 @@ Example:
       "host": "192.168.1.10",
       "port": 22,
       "identity_file": "~/.ssh/id_rsa",
+      "password": "",
       "description": "Production server",
       "shortcut": "prod"
     }
