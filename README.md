@@ -1,85 +1,91 @@
-# sshelf 🗂️
+# sshelf
 
-> A beautiful terminal UI for managing SSH connections. Store, organize, and connect — without remembering a single hostname.
-
----
-
-## What is sshelf?
-
-`sshelf` is an open-source CLI utility for macOS and Linux that lets you manage SSH connections through a clean, keyboard-driven terminal interface. Instead of remembering IPs, usernames, ports, and key paths — you just open sshelf, pick your server, and connect.
-
-No config files to hand-edit. No aliases to maintain. Just a shelf where your connections live.
+A small terminal UI to manage SSH connections. Add servers once, then connect with a couple of keystrokes — no need to remember hostnames, users, or key paths.
 
 ---
 
-## Usage
+## Install
 
-**Open the interactive UI:**
+**From source (need Go):**
+```bash
+go install github.com/yourusername/sshelf@latest
+```
+Make sure `$GOPATH/bin` or `$HOME/go/bin` is in your PATH.
+
+**Or build and install locally:**
+```bash
+git clone https://github.com/yourusername/sshelf.git && cd sshelf
+go build -o sshelf .
+# then copy sshelf to a directory in your PATH, e.g.:
+mv sshelf /usr/local/bin/
+```
+
+**Version:**
+```bash
+sshelf -v
+# or
+sshelf --version
+```
+
+---
+
+## Quick start
+
+Run with no arguments to open the interactive list:
+
 ```bash
 sshelf
 ```
 
-**Connect instantly by shortcut:**
-```bash
-sshelf prod
-sshelf db-staging
-```
+- **↑ / ↓ or j / k** — move
+- **Enter** — connect to the selected server
+- **n** — add a new connection
+- **e** — edit the selected connection
+- **d** — delete the selected connection (with confirmation)
+- **/** — search/filter by name, host, user, shortcut, or description
+- **q** or **Ctrl+C** — quit
 
----
+In the **add/edit form**: Tab or Enter = next field, Shift+Tab = previous field, Esc = cancel.
 
-## Interface
-
-```
-╭─────────────────────────────────────────────────╮
-│  sshelf  🗂️   your connections, always at hand   │
-╰─────────────────────────────────────────────────╯
-
-  NAME              HOST              USER       PORT   SHORTCUT   DESCRIPTION
-  ──────────────────────────────────────────────────────────────────────────────
-▶ prod              192.168.1.10      ubuntu     22     prod       Production server
-  staging           192.168.1.20      ubuntu     22     stage      Staging environment
-  db-backup         10.0.0.5          root       2222   db         Offsite DB backup
-  home-nas          192.168.0.100     admin      22     —          Home NAS
-
-
-  [enter] connect   [n] new   [e] edit   [d] delete   [/] search   [q] quit
-```
-
-Navigate with arrow keys. Filter by pressing `/`. All keyboard-driven.
-
----
-
-## How shortcuts work
-
-When creating or editing a connection, you can fill in the `shortcut` field — a short alias like `prod`, `db`, or `home`.
-
-After that, instead of opening the UI and browsing for the server, just type in the terminal:
+If you set a **shortcut** when creating or editing a connection, you can connect without opening the UI:
 
 ```bash
 sshelf prod
+sshelf db
 ```
 
-sshelf finds the connection with that shortcut and launches SSH immediately — no interface, no extra steps. This is the main way to use the tool in daily work.
+---
 
-If no shortcut is set — the connection is still available through the interactive list, just without the quick terminal call.
+## Where the config file lives
+
+All connections are stored in a single JSON file. The program creates the directory the first time you save a connection (e.g. after adding one with **n**).
+
+| OS      | Path |
+|---------|------|
+| macOS / Linux | `~/.config/sshelf/connections.json` |
+| Windows | `%AppData%\sshelf\connections.json` |
+
+You can edit this file by hand, back it up, or put it in Dropbox/iCloud/git and symlink it into the path above.
 
 ---
 
-## Features
+## Config file format
 
-- **Instant connect** — `sshelf <shortcut>` connects immediately, no UI needed
-- **Interactive TUI** — browse and manage connections with arrow keys
-- **Shortcuts** — assign a short alias to any connection
-- **SSH key support** — store path to identity file per connection
-- **Portable config** — a single JSON file you can sync across devices via iCloud, Dropbox, or git
-- **Search** — fuzzy filter through connections in the UI
-- **Zero dependencies** — single binary, no runtime required
+The file has a `version` and a `connections` array. Each connection can have:
 
----
+| Field | Required | Description |
+|-------|----------|-------------|
+| `id` | auto | Set automatically when you add from the UI; include when editing by hand. |
+| `name` | yes | Display name in the list. |
+| `host` | yes | Hostname or IP. |
+| `user` | yes | SSH username. |
+| `port` | no | SSH port (default 22). |
+| `identity_file` | no | Path to private key (e.g. `~/.ssh/id_rsa`). |
+| `password` | no | SSH password (fed automatically when ssh prompts; no external tools). |
+| `shortcut` | no | Alias for `sshelf <shortcut>` (e.g. `prod`, `db`). |
+| `description` | no | Optional note. |
 
-## Config
-
-Config lives at `~/.config/sshelf/connections.json`. Edit it by hand, sync it between machines, or keep it in a private repo.
+Example:
 
 ```json
 {
@@ -98,6 +104,22 @@ Config lives at `~/.config/sshelf/connections.json`. Edit it by hand, sync it be
   ]
 }
 ```
+
+---
+
+## Sync between machines
+
+The config is one file. To use the same connections on several computers:
+
+- Copy `~/.config/sshelf/connections.json` (or sync the whole `~/.config/sshelf` folder) via your usual backup/sync (git, Dropbox, iCloud, etc.), or
+- Create a symlink from `~/.config/sshelf/connections.json` to the file inside your synced folder.
+
+---
+
+## Requirements
+
+- **To run:** SSH in your PATH (the tool runs `ssh` under the hood).
+- **To build:** Go 1.21+.
 
 ---
 

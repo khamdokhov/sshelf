@@ -1,0 +1,51 @@
+package main
+
+import (
+	"fmt"
+	"os"
+
+	tea "github.com/charmbracelet/bubbletea"
+	"sshelf/config"
+	"sshelf/ssh"
+	"sshelf/tui"
+)
+
+var version = "0.1.0"
+
+func main() {
+	if len(os.Args) == 2 && (os.Args[1] == "-v" || os.Args[1] == "--version") {
+		fmt.Println("sshelf", version)
+		os.Exit(0)
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "sshelf: %v\n", err)
+		os.Exit(1)
+	}
+
+	if len(os.Args) > 1 {
+		shortcut := os.Args[1]
+		var found *config.Connection
+		for i := range cfg.Connections {
+			if cfg.Connections[i].Shortcut == shortcut {
+				found = &cfg.Connections[i]
+				break
+			}
+		}
+		if found == nil {
+			fmt.Fprintf(os.Stderr, "sshelf: no connection with shortcut %q\n", shortcut)
+			os.Exit(1)
+		}
+		if err := ssh.Connect(found); err != nil {
+			fmt.Fprintf(os.Stderr, "sshelf: %v\n", err)
+			os.Exit(1)
+		}
+		return
+	}
+
+	p := tea.NewProgram(tui.NewModel(cfg), tea.WithAltScreen())
+	if _, err := p.Run(); err != nil {
+		fmt.Fprintf(os.Stderr, "sshelf: %v\n", err)
+		os.Exit(1)
+	}
+}
