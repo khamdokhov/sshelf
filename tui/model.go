@@ -9,7 +9,6 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	"github.com/charmbracelet/lipgloss"
 	"sshelf/config"
-	"sshelf/ssh"
 )
 
 type mode int
@@ -22,6 +21,16 @@ const (
 )
 
 const formFieldCount = 8
+
+// Column widths for list view (must match viewList fmt.Sprintf)
+const (
+	colName = 16
+	colHost = 16
+	colUser = 9
+	colPort = 5
+	colShortcut = 9
+	colDesc  = 24
+)
 
 var formLabels = [formFieldCount]string{
 	"Name", "Host", "User", "Port", "Identity file", "Password", "Shortcut", "Description",
@@ -44,6 +53,8 @@ type model struct {
 	formValues  [formFieldCount]string
 	formFocus   int
 	formEditID  string
+
+	pendingConnect *config.Connection
 }
 
 var (
@@ -78,6 +89,11 @@ type errMsg struct{ err error }
 
 func (m model) Init() tea.Cmd {
 	return nil
+}
+
+// PendingConnection returns a connection to connect to after quitting the TUI, or nil.
+func (m model) PendingConnection() *config.Connection {
+	return m.pendingConnect
 }
 
 func (m model) filteredList() []config.Connection {
@@ -126,10 +142,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, nil
 			case "enter":
 				if len(m.filtered) > 0 {
-					c := &m.filtered[m.selected]
-					if err := ssh.Connect(c); err != nil {
-						m.err = err
-					}
+					m.pendingConnect = &m.filtered[m.selected]
+					return m, tea.Quit
 				}
 				return m, nil
 			case "up", "k":
@@ -242,12 +256,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if len(m.filtered) == 0 {
 				return m, nil
 			}
-			c := &m.filtered[m.selected]
-			if err := ssh.Connect(c); err != nil {
-				m.err = err
-				return m, nil
-			}
-			return m, nil
+			m.pendingConnect = &m.filtered[m.selected]
+			return m, tea.Quit
 		case "n":
 			m.startForm("")
 			return m, m.formInput.Focus()
@@ -393,8 +403,9 @@ func (m model) View() string {
 }
 
 func (m model) viewList(conns []config.Connection, help string) string {
-	header := "  NAME              HOST              USER       PORT   SHORTCUT   DESCRIPTION"
-	divider := "  ──────────────────────────────────────────────────────────────────────────────"
+	header := fmt.Sprintf("  %-*s %-*s %-*s %-*s %-*s %-*s",
+		colName, "NAME", colHost, "HOST", colUser, "USER", colPort, "PORT", colShortcut, "SHORTCUT", colDesc, "DESCRIPTION")
+	divider := "  " + strings.Repeat("─", colName+colHost+colUser+colPort+colShortcut+colDesc+5)
 	var body string
 	for i, c := range conns {
 		port := portStr(c.Port)
@@ -402,8 +413,8 @@ func (m model) viewList(conns []config.Connection, help string) string {
 		if shortcut == "" {
 			shortcut = "—"
 		}
-		line := fmt.Sprintf("  %-16s %-16s %-9s %-5s %-9s %s",
-			trunc(c.Name, 16), trunc(c.Host, 16), trunc(c.User, 9), port, shortcut, trunc(c.Description, 24))
+		line := fmt.Sprintf("  %-*s %-*s %-*s %-*s %-*s %s",
+			colName, trunc(c.Name, colName), colHost, trunc(c.Host, colHost), colUser, trunc(c.User, colUser), colPort, port, colShortcut, shortcut, trunc(c.Description, colDesc))
 		if i == m.selected {
 			body += selectedStyle.Render(line) + "\n"
 		} else {

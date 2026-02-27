@@ -44,8 +44,17 @@ func main() {
 	}
 
 	p := tea.NewProgram(tui.NewModel(cfg), tea.WithAltScreen())
-	if _, err := p.Run(); err != nil {
+	final, err := p.Run()
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "sshelf: %v\n", err)
 		os.Exit(1)
+	}
+	if m, ok := final.(interface{ PendingConnection() *config.Connection }); ok {
+		if c := m.PendingConnection(); c != nil {
+			if err := ssh.Connect(c); err != nil {
+				fmt.Fprintf(os.Stderr, "sshelf: %v\n", err)
+				os.Exit(1)
+			}
+		}
 	}
 }
