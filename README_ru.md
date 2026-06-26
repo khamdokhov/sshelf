@@ -2,19 +2,26 @@
 
 Небольшой терминальный интерфейс для управления SSH-подключениями. Один раз добавляешь сервера — дальше подключаешься парой нажатий, без запоминания хостов, юзеров и путей к ключам.
 
+[GitHub](https://github.com/khamdokhov/sshelf) · [GitVerse](https://gitverse.ru/khamdokhov/sshelf)
+
 ---
 
 ## Установка
 
-**Homebrew (tap с GitVerse):**
+**Homebrew (рекомендуется):**
 ```bash
-brew tap khamdokhov/sshelf https://gitverse.ru/khamdokhov/homebrew-sshelf
+brew tap khamdokhov/sshelf
 brew install sshelf
 ```
 
-**Из исходников (нужен Go):**
+**Из исходников (нужен Go 1.21+):**
 ```bash
+# GitVerse
 git clone https://gitverse.ru/khamdokhov/sshelf.git && cd sshelf
+
+# или GitHub
+git clone https://github.com/khamdokhov/sshelf.git && cd sshelf
+
 go build -o sshelf .
 mv sshelf /usr/local/bin/   # или ~/go/bin, любой каталог из PATH
 ```

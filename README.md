@@ -2,19 +2,26 @@
 
 A small terminal UI to manage SSH connections. Add servers once, then connect with a couple of keystrokes — no need to remember hostnames, users, or key paths.
 
+[GitHub](https://github.com/khamdokhov/sshelf) · [GitVerse](https://gitverse.ru/khamdokhov/sshelf)
+
 ---
 
 ## Install
 
-**Homebrew (tap from GitVerse):**
+**Homebrew (recommended):**
 ```bash
-brew tap khamdokhov/sshelf https://gitverse.ru/khamdokhov/homebrew-sshelf
+brew tap khamdokhov/sshelf
 brew install sshelf
 ```
 
-**From source (need Go):**
+**From source (need Go 1.21+):**
 ```bash
+# GitVerse
 git clone https://gitverse.ru/khamdokhov/sshelf.git && cd sshelf
+
+# or GitHub
+git clone https://github.com/khamdokhov/sshelf.git && cd sshelf
+
 go build -o sshelf .
 mv sshelf /usr/local/bin/   # or ~/go/bin, or any dir in your PATH
 ```
