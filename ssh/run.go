@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 
 	"sshelf/config"
 )
@@ -26,6 +27,11 @@ func Connect(c *config.Connection) error {
 		return nil
 	}
 	return runPasswordAuth(cmd, c.Password)
+}
+
+// CommandLine returns a human-readable ssh command for display purposes.
+func CommandLine(c *config.Connection) string {
+	return "ssh " + strings.Join(buildSSHArgs(c), " ")
 }
 
 func buildSSHArgs(c *config.Connection) []string {

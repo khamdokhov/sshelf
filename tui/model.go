@@ -1,13 +1,11 @@
 package tui
 
 import (
-	"fmt"
 	"strconv"
 	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/bubbles/textinput"
-	"github.com/charmbracelet/lipgloss"
 	"sshelf/config"
 )
 
@@ -22,64 +20,51 @@ const (
 
 const formFieldCount = 8
 
-// Column widths for list view (must match viewList fmt.Sprintf)
-const (
-	colName = 16
-	colHost = 16
-	colUser = 9
-	colPort = 5
-	colShortcut = 9
-	colDesc  = 24
-)
-
 var formLabels = [formFieldCount]string{
 	"Name", "Host", "User", "Port", "Identity file", "Password", "Shortcut", "Description",
 }
 
 type model struct {
-	cfg          *config.Config
-	connections  []config.Connection
-	filtered     []config.Connection
-	selected     int
-	mode         mode
-	width        int
-	height       int
-	err          error
+	cfg         *config.Config
+	connections []config.Connection
+	filtered    []config.Connection
+	selected    int
+	mode        mode
+	width       int
+	height      int
+	err         error
+	version     string
+	theme       Theme
 
 	searchInput textinput.Model
 	filter      string
 
-	formInput   textinput.Model
-	formValues  [formFieldCount]string
-	formFocus   int
-	formEditID  string
+	formInput  textinput.Model
+	formValues [formFieldCount]string
+	formFocus  int
+	formEditID string
 
 	pendingConnect *config.Connection
 }
 
-var (
-	headerStyle   = lipgloss.NewStyle().Bold(true)
-	selectedStyle = lipgloss.NewStyle().Background(lipgloss.Color("62"))
-	normalStyle   = lipgloss.NewStyle()
-	dimStyle      = lipgloss.NewStyle().Foreground(lipgloss.Color("240"))
-)
-
-func NewModel(cfg *config.Config) model {
+func NewModel(cfg *config.Config, version string) model {
 	conns := cfg.Connections
 	if conns == nil {
 		conns = []config.Connection{}
 	}
 	search := textinput.New()
 	search.Placeholder = "filter..."
-	search.Width = 40
+	search.Width = 30
 	form := textinput.New()
-	form.Width = 50
+	form.Width = 40
 	return model{
 		cfg:         cfg,
 		connections: conns,
 		filtered:    conns,
 		selected:    0,
 		mode:        modeList,
+		version:     version,
+		theme:       DetectTheme(),
 		searchInput: search,
 		formInput:   form,
 	}
@@ -388,95 +373,12 @@ func (m model) View() string {
 
 	switch m.mode {
 	case modeSearch:
-		return m.viewList(m.filtered, "  / "+m.searchInput.View()+"   [esc] back   [enter] connect")
+		return m.viewList(m.filtered, true)
 	case modeForm:
 		return m.viewForm()
 	case modeDeleteConfirm:
-		name := ""
-		if len(m.filtered) > 0 {
-			name = m.filtered[m.selected].Name
-		}
-		return m.viewList(m.filtered, dimStyle.Render("  Delete \""+name+"\"? [y/N]"))
+		return m.viewDelete(m.filtered)
 	}
 
-	return m.viewList(m.filtered, "  [enter] connect   [n] new   [e] edit   [d] delete   [/] search   [q] quit")
-}
-
-func (m model) viewList(conns []config.Connection, help string) string {
-	header := fmt.Sprintf("  %-*s %-*s %-*s %-*s %-*s %-*s",
-		colName, "NAME", colHost, "HOST", colUser, "USER", colPort, "PORT", colShortcut, "SHORTCUT", colDesc, "DESCRIPTION")
-	divider := "  " + strings.Repeat("─", colName+colHost+colUser+colPort+colShortcut+colDesc+5)
-	var body string
-	for i, c := range conns {
-		port := portStr(c.Port)
-		shortcut := c.Shortcut
-		if shortcut == "" {
-			shortcut = "—"
-		}
-		line := fmt.Sprintf("  %-*s %-*s %-*s %-*s %-*s %s",
-			colName, trunc(c.Name, colName), colHost, trunc(c.Host, colHost), colUser, trunc(c.User, colUser), colPort, port, colShortcut, shortcut, trunc(c.Description, colDesc))
-		if i == m.selected {
-			body += selectedStyle.Render(line) + "\n"
-		} else {
-			body += normalStyle.Render(line) + "\n"
-		}
-	}
-	out := lipgloss.JoinVertical(lipgloss.Left,
-		"╭─────────────────────────────────────────────────╮",
-		"│  sshelf  🗂️   your connections, always at hand   │",
-		"╰─────────────────────────────────────────────────╯",
-		"",
-		headerStyle.Render(header),
-		divider,
-		body,
-		"",
-		help,
-	)
-	if m.err != nil {
-		out += "\n\n  error: " + m.err.Error()
-	}
-	return out
-}
-
-func (m model) viewForm() string {
-	label := "New connection"
-	if m.formEditID != "" {
-		label = "Edit connection"
-	}
-	lines := []string{
-		"╭─────────────────────────────────────────────────╮",
-		"│  " + label + "                                      │",
-		"╰─────────────────────────────────────────────────╯",
-		"",
-	}
-	for i := 0; i < formFieldCount; i++ {
-		cur := "  "
-		if i == m.formFocus {
-			cur = "▶ "
-		}
-		lines = append(lines, cur+formLabels[i]+":")
-		if i == m.formFocus {
-			lines = append(lines, "  "+m.formInput.View())
-		} else {
-			val := m.formValues[i]
-			if val == "" {
-				val = "(empty)"
-			}
-			lines = append(lines, dimStyle.Render("  "+trunc(val, 50)))
-		}
-		lines = append(lines, "")
-	}
-	lines = append(lines, "  [Tab/Enter] next   [Shift+Tab] prev   [Esc] cancel")
-	out := lipgloss.JoinVertical(lipgloss.Left, lines...)
-	if m.err != nil {
-		out += "\n\n  error: " + m.err.Error()
-	}
-	return out
-}
-
-func trunc(s string, max int) string {
-	if len(s) <= max {
-		return s
-	}
-	return s[:max-1] + "…"
+	return m.viewList(m.filtered, false)
 }
