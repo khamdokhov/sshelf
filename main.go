@@ -10,9 +10,14 @@ import (
 	"sshelf/tui"
 )
 
-var version = "0.2.0"
+var version = "0.2.1"
 
 func main() {
+	if os.Getenv("SSHELF_ASKPASS") == "1" {
+		fmt.Println(os.Getenv("SSHELF_ASKPASS_SECRET"))
+		os.Exit(0)
+	}
+
 	if len(os.Args) == 2 && (os.Args[1] == "-v" || os.Args[1] == "--version") {
 		fmt.Println("sshelf", version)
 		os.Exit(0)
