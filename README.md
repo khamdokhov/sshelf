@@ -14,8 +14,11 @@ Terminal UI for managing SSH connections. Servers are configured once; subsequen
 
 ```bash
 brew tap khamdokhov/sshelf
+brew trust khamdokhov/sshelf
 brew install sshelf
 ```
+
+Homebrew 6.0+ requires trusting third-party taps before install. See [Tap Trust](https://docs.brew.sh/Tap-Trust).
 
 **From source** (Go 1.21+):
 
@@ -40,8 +43,11 @@ sudo dnf install openssh-clients     # Fedora
 
 ```bash
 brew tap khamdokhov/sshelf
+brew trust khamdokhov/sshelf
 brew install sshelf
 ```
+
+Homebrew 6.0+ requires trusting third-party taps before install. See [Tap Trust](https://docs.brew.sh/Tap-Trust).
 
 **From source** (Go 1.21+):
 

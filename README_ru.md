@@ -14,8 +14,11 @@
 
 ```bash
 brew tap khamdokhov/sshelf
+brew trust khamdokhov/sshelf
 brew install sshelf
 ```
+
+Homebrew 6.0+ требует явного trust для сторонних tap. Подробнее: [Tap Trust](https://docs.brew.sh/Tap-Trust).
 
 **Из исходников** (Go 1.21+):
 
@@ -40,8 +43,11 @@ sudo dnf install openssh-clients     # Fedora
 
 ```bash
 brew tap khamdokhov/sshelf
+brew trust khamdokhov/sshelf
 brew install sshelf
 ```
+
+Homebrew 6.0+ требует явного trust для сторонних tap. Подробнее: [Tap Trust](https://docs.brew.sh/Tap-Trust).
 
 **Из исходников** (Go 1.21+):
 
