@@ -2,7 +2,7 @@
 
 Terminal UI for managing SSH connections. Servers are configured once; subsequent connections are made from the list or via a shortcut.
 
-[GitHub](https://github.com/khamdokhov/sshelf) · [GitVerse](https://gitverse.ru/khamdokhov/sshelf)
+[GitHub](https://github.com/khamdokhov/sshelf)
 
 ---
 
@@ -24,8 +24,6 @@ git clone https://github.com/khamdokhov/sshelf.git && cd sshelf
 go build -o sshelf .
 mv sshelf /usr/local/bin/   # or ~/go/bin
 ```
-
-Repository mirror: `https://gitverse.ru/khamdokhov/sshelf.git`
 
 **Requirements:** OpenSSH client (included in macOS), `ssh` in PATH.
 
@@ -52,8 +50,6 @@ git clone https://github.com/khamdokhov/sshelf.git && cd sshelf
 go build -o sshelf .
 mv sshelf ~/go/bin/   # or /usr/local/bin
 ```
-
-Repository mirror: `https://gitverse.ru/khamdokhov/sshelf.git`
 
 **Requirements:** OpenSSH client, `ssh` in PATH.
 

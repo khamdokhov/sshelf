@@ -2,7 +2,7 @@
 
 Терминальный интерфейс для управления SSH-подключениями. Серверы настраиваются один раз; далее подключение выполняется из списка или по shortcut.
 
-[GitHub](https://github.com/khamdokhov/sshelf) · [GitVerse](https://gitverse.ru/khamdokhov/sshelf)
+[GitHub](https://github.com/khamdokhov/sshelf)
 
 ---
 
@@ -24,8 +24,6 @@ git clone https://github.com/khamdokhov/sshelf.git && cd sshelf
 go build -o sshelf .
 mv sshelf /usr/local/bin/   # или ~/go/bin
 ```
-
-Зеркало репозитория: `https://gitverse.ru/khamdokhov/sshelf.git`
 
 **Требования:** клиент OpenSSH (в macOS по умолчанию), `ssh` в PATH.
 
@@ -52,8 +50,6 @@ git clone https://github.com/khamdokhov/sshelf.git && cd sshelf
 go build -o sshelf .
 mv sshelf ~/go/bin/   # или /usr/local/bin
 ```
-
-Зеркало репозитория: `https://gitverse.ru/khamdokhov/sshelf.git`
 
 **Требования:** клиент OpenSSH, `ssh` в PATH.
 
